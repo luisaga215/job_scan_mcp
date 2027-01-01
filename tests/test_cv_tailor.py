@@ -26,23 +26,23 @@ SAMPLE_JD = (
 
 def _base_cv():
     return {
-        "name": "Luis Angel Gonzalez",
-        "contact": ["luis.aga215@gmail.com", "Mexico City"],
+        "name": "Alex Example",
+        "contact": ["alex@example.com", "Springfield"],
         "summary": "Backend Engineer",
         "experience": [
             {
-                "title": "System Development Engineer II",
-                "company": "Amazon (Audible)",
-                "date": "Sep 2025 - Present",
-                "location": "Mexico City",
+                "title": "Software Engineer II",
+                "company": "Acme Corp",
+                "date": "Jan 2020 - Present",
+                "location": "Springfield",
                 "bullets": [
-                    "Designed backend services for a canary deployment stage.",
-                    "Orchestrated cross-region replication of services.",
-                    "Implemented auth-token security across services.",
+                    "Built REST endpoints for an order tracking service.",
+                    "Added automated backups for a reporting database.",
+                    "Wrote integration tests for a billing module.",
                 ],
             }
         ],
-        "education": [{"degree": "M.S. AI", "institution": "UNIR", "year": "2022"}],
+        "education": [{"degree": "B.S. Computer Science", "institution": "Example University", "year": "2015"}],
         "skills": {"Technical": ["Java", "AWS", "Spring Boot"]},
     }
 
@@ -112,22 +112,22 @@ def _mock_playwright():
 @patch("job_scan_mcp.services.cv_tailor.get_llm_for_stage")
 async def test_generate_tailored_cv_injects_modified_flags(mock_get_llm, test_repo):
     tailored = TailoredCV(
-        name="Luis Angel Gonzalez",
-        contact=["luis.aga215@gmail.com"],
+        name="Alex Example",
+        contact=["alex@example.com"],
         summary="Senior Java backend engineer focused on AWS and microservices.",
         experience=[
             TailoredJob(
-                title="System Development Engineer II",
-                company="Amazon (Audible)",
-                date="Sep 2025 - Present",
-                location="Mexico City",
+                title="Software Engineer II",
+                company="Acme Corp",
+                date="Jan 2020 - Present",
+                location="Springfield",
                 bullets=[
                     TailoredBullet(
-                        text="Architected AWS microservices using SQS/SNS, cutting deployment blast radius by 95%.",
+                        text="Built AWS microservices using SQS/SNS, cutting page load time by 10%.",
                         modified=True,
                         match_reason="JD requires microservices and AWS",
                     ),
-                    TailoredBullet(text="Migrated 69+ packages from JDK 8 to JDK 17.", modified=False),
+                    TailoredBullet(text="Upgraded internal libraries to a newer Java version.", modified=False),
                 ],
             )
         ],
@@ -165,7 +165,7 @@ async def test_build_tailored_cv_data_requires_inputs(mock_get_llm, test_repo):
 @pytest.mark.asyncio
 @patch("job_scan_mcp.services.cv_tailor.get_llm_for_stage")
 async def test_generate_tailored_cv_prompt_enforces_recruiter_standards(mock_get_llm, test_repo):
-    tailored = TailoredCV(name="Luis", contact=["a@b.c"], summary="s")
+    tailored = TailoredCV(name="Alex", contact=["a@b.c"], summary="s")
     mock_llm = _mock_structured_llm(tailored)
     mock_get_llm.return_value = mock_llm
 
@@ -199,10 +199,10 @@ def test_strip_placeholders_removes_metric_placeholders():
 @patch("job_scan_mcp.services.cv_tailor.get_llm_for_stage")
 async def test_build_tailored_cv_data_strips_placeholders_from_output(mock_get_llm, test_repo):
     tailored = TailoredCV(
-        name="Luis",
+        name="Alex",
         contact=["a@b.c"],
         summary="s",
-        experience=[TailoredJob(title="SysDev II", company="Amazon", bullets=[
+        experience=[TailoredJob(title="Software Engineer II", company="Acme Corp", bullets=[
             TailoredBullet(text="Cut latency by [X]% and managed [X]+ TPS.", modified=True, match_reason="JD wants metrics"),
         ])],
     )
@@ -223,7 +223,7 @@ async def test_export_cv_to_pdf_uses_playwright(mock_pw, test_repo, tmp_path, mo
     fake = _mock_playwright()
     mock_pw.return_value = fake
 
-    path = await export_cv_to_pdf({"name": "Luis", "experience": []}, "My-Tailored CV")
+    path = await export_cv_to_pdf({"name": "Alex", "experience": []}, "My-Tailored CV")
 
     assert path.endswith("My-Tailored_CV.pdf")
     assert Path(path).exists()
@@ -242,21 +242,21 @@ def test_safe_filename():
 
 def test_build_base_cv_from_profile():
     profile = ParsedProfile(
-        name="Luis Angel Gonzalez",
-        email="luis@example.com",
+        name="Alex Example",
+        email="alex@example.com",
         skills=["Java", "AWS"],
         core_stack=["Java", "Spring Boot"],
         summary="Backend engineer",
-        education=["M.S. AI"],
+        education=["B.S. Computer Science"],
         experience=[
-            ProfileJob(title="SysDev II", company="Amazon", date="Sep 2025 - Present",
-                       location="Mexico City", bullets=["Designed canary deployments.", "Cross-region replication."]),
+            ProfileJob(title="Software Engineer II", company="Acme Corp", date="Jan 2020 - Present",
+                       location="Springfield", bullets=["Built order tracking endpoints.", "Automated database backups."]),
         ],
     )
     base = build_base_cv_from_profile(profile)
-    assert base["name"] == "Luis Angel Gonzalez"
-    assert "luis@example.com" in base["contact"]
-    assert base["experience"][0]["company"] == "Amazon"
+    assert base["name"] == "Alex Example"
+    assert "alex@example.com" in base["contact"]
+    assert base["experience"][0]["company"] == "Acme Corp"
     assert len(base["experience"][0]["bullets"]) == 2
     assert base["skills"]["Technical"] == ["Java", "AWS"]
 
@@ -284,18 +284,18 @@ def test_filter_fabricated_skills():
 
 
 def test_filter_contact_drops_fabricated_social():
-    base = ["luis@example.com", "Mexico City, MX"]
-    contact = ["luis@example.com", "LinkedIn: linkedin.com/in/x", "GitHub: github.com/x", "Mexico City, MX (Open to US Relocation)"]
+    base = ["alex@example.com", "Springfield, US"]
+    contact = ["alex@example.com", "LinkedIn: linkedin.com/in/x", "GitHub: github.com/x", "Springfield, US (Open to US Relocation)"]
     out = cv_tailor._filter_contact(contact, base)
-    assert "luis@example.com" in out
+    assert "alex@example.com" in out
     assert not any("linkedin.com" in c.lower() or "github.com" in c.lower() for c in out)
-    assert any("Mexico City" in c for c in out)
+    assert any("Springfield" in c for c in out)
 
 
 def test_pdf_template_renders_bullet_dicts_and_strings():
     from jinja2 import Template
     html = Template(cv_tailor.PDF_TEMPLATE).render(cv={
-        "name": "Luis",
+        "name": "Alex",
         "contact": ["a@b.c"],
         "summary": "s",
         "experience": [
@@ -315,7 +315,7 @@ def test_pdf_template_renders_bullet_dicts_and_strings():
 @patch("job_scan_mcp.services.cv_tailor.get_llm_for_stage")
 async def test_render_preview_embeds_modified_flags(mock_get_llm, test_repo, tmp_path):
     tailored = TailoredCV(
-        name="Luis", contact=["a@b.c"], summary="s",
+        name="Alex", contact=["a@b.c"], summary="s",
         experience=[TailoredJob(title="T", company="C", bullets=[
             TailoredBullet(text="new", modified=True, match_reason="JD needs X"),
             TailoredBullet(text="same", modified=False),
@@ -341,8 +341,8 @@ async def test_full_flow_generate_preview_export(mock_get_llm, mock_pw, test_rep
     monkeypatch.setattr(cv_tailor.config, "DATA_DIR", tmp_path)
 
     tailored = TailoredCV(
-        name="Luis", contact=["a@b.c"], summary="Senior Java backend engineer.",
-        experience=[TailoredJob(title="SysDev II", company="Amazon", bullets=[
+        name="Alex", contact=["a@b.c"], summary="Senior Java backend engineer.",
+        experience=[TailoredJob(title="Software Engineer II", company="Acme Corp", bullets=[
             TailoredBullet(text="AWS microservices, SQS/SNS.", modified=True, match_reason="JD requires AWS"),
         ])],
     )
