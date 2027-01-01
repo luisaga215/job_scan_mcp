@@ -345,7 +345,7 @@ async def test_report_embeds_tailored_cv(test_repo, tmp_path, monkeypatch):
         job_url="http://stripe.com/cv",
         state="EVALUATED",
         fit_score=90,
-        tailored_cv_json=json.dumps({"name": "Luis Tailored", "summary": "AWS microservices expert.", "experience": []}),
+        tailored_cv_json=json.dumps({"name": "Alex Tailored", "summary": "AWS microservices expert.", "experience": []}),
     )
     await test_repo.save_job(job)
 
@@ -353,7 +353,7 @@ async def test_report_embeds_tailored_cv(test_repo, tmp_path, monkeypatch):
     html = Path(uri.replace("file:///", "")).read_text(encoding="utf-8")
 
     assert "tailored_cv" in html
-    assert "Luis Tailored" in html
+    assert "Alex Tailored" in html
     assert "View Adapted CV" in html  # the per-vacancy button exists
 
 
